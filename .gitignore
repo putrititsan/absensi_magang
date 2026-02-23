@@ -1,0 +1,42 @@
+# Ignore uploaded files
+uploads/profiles/*
+uploads/certificates/*
+
+# Keep the folders but not the content
+!uploads/profiles/default.jpg
+!uploads/profiles/.gitkeep
+!uploads/certificates/.gitkeep
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Config backups
+config.php.bak
+config_mysql.php.bak
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+*.log
+error_log
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*~
+
+# Test files
+test_*.php
+debug_*.php

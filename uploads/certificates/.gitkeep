@@ -1,0 +1,2 @@
+# This file ensures the certificates folder is tracked by git
+# Certificate files will be ignored via .gitignore
