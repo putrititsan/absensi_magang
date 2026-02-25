@@ -20,7 +20,7 @@ define('SUPABASE_ANON_KEY', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdX
 define('SUPABASE_SERVICE_KEY', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5obWd2bGJuem1vaGZxcXJqbnplIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MTUyMzU3MCwiZXhwIjoyMDg3MDk5NTcwfQ.YXD3iOMNCugwu5LlIi5_QB4CGzUXbzcWfTNYbuy9cww'); // For admin operations
 
 // Application Configuration
-define('BASE_URL', 'http://localhost/Absen_Magang1/');
+define('BASE_URL', 'http://localhost:8000/');
 
 // Supabase Storage Configuration
 // Bucket names: 'Profil' (public) dan 'Sertifikat' (private)
@@ -28,9 +28,19 @@ define('BASE_URL', 'http://localhost/Absen_Magang1/');
 define('UPLOAD_URL', SUPABASE_URL . '/storage/v1/object/public/');
 define('BUCKET_PROFILE', 'Profil');
 define('BUCKET_CERTIFICATE', 'Sertifikat');
+define('BUCKET_ATTENDANCE', 'attendance-proofs'); // New bucket for attendance proof files
 
 // Start session if not already started
 if (session_status() === PHP_SESSION_NONE) {
+    // Set session cookie parameters for localhost:8000
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'domain' => '',
+        'secure' => false,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
     session_start();
 }
 

@@ -40,6 +40,54 @@ foreach ($attendances as $att) {
     if ($att['status'] === 'izin') $totalIzin++;
 }
 
+if ($format === 'csv') {
+    // Generate CSV file
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="Laporan_Absensi_' . date('Y-m-d') . '.csv"');
+    header('Cache-Control: no-cache, must-revalidate');
+    header('Pragma: no-cache');
+    
+    // Add BOM for Excel UTF-8 compatibility
+    echo "\xEF\xBB\xBF";
+    
+    // Open output stream
+    $output = fopen('php://output', 'w');
+    
+    // Write header information
+    fputcsv($output, ['LAPORAN ABSENSI MAGANG']);
+    fputcsv($output, ['Dinas Perindustrian dan Perdagangan Provinsi Jawa Tengah']);
+    fputcsv($output, ['']);
+    fputcsv($output, ['Nama', $user['full_name']]);
+    fputcsv($output, ['Username', $user['username']]);
+    fputcsv($output, ['Total Hadir', $totalHadir . ' hari']);
+    fputcsv($output, ['Total Izin', $totalIzin . ' hari']);
+    fputcsv($output, ['Total Keseluruhan', ($totalHadir + $totalIzin) . ' hari']);
+    fputcsv($output, ['']);
+    
+    // Write table headers
+    fputcsv($output, ['No', 'Tanggal', 'Status', 'Keterangan']);
+    
+    // Write data rows
+    $no = 1;
+    foreach ($attendances as $att) {
+        $status = $att['status'] === 'hadir' ? 'Hadir' : ucfirst($att['status']);
+        $reason = $att['reason'] ?? '-';
+        
+        fputcsv($output, [
+            $no++,
+            date('d/m/Y', strtotime($att['date'])),
+            $status,
+            $reason
+        ]);
+    }
+    
+    fputcsv($output, ['']);
+    fputcsv($output, ['Dibuat pada', date('d/m/Y H:i:s')]);
+    
+    fclose($output);
+    exit;
+}
+
 if ($format === 'pdf' || $format === 'download') {
     // HTML for PDF/Print
     ?>

@@ -66,9 +66,17 @@ function submitAttendance() {
         return;
     }
     
-    if ($status === 'izin' && empty($reason)) {
-        echo json_encode(['success' => false, 'message' => 'Alasan izin harus diisi']);
-        return;
+    // Validate izin status
+    if ($status === 'izin') {
+        if (empty($reason)) {
+            echo json_encode(['success' => false, 'message' => 'Alasan izin harus diisi']);
+            return;
+        }
+        
+        if (!isset($_FILES['proof_file']) || $_FILES['proof_file']['error'] === UPLOAD_ERR_NO_FILE) {
+            echo json_encode(['success' => false, 'message' => 'Bukti pendukung harus diupload untuk status izin']);
+            return;
+        }
     }
     
     // Check if already submitted today using RPC function
@@ -79,18 +87,67 @@ function submitAttendance() {
         return;
     }
     
+    // Handle file upload if izin
+    $proofFileName = null;
+    if ($status === 'izin' && isset($_FILES['proof_file']) && $_FILES['proof_file']['error'] === UPLOAD_ERR_OK) {
+        $file = $_FILES['proof_file'];
+        $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
+        $filename = $file['name'];
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        
+        if (!in_array($ext, $allowed)) {
+            echo json_encode(['success' => false, 'message' => 'Format file tidak didukung. Gunakan JPG, PNG, PDF, DOC, atau DOCX']);
+            return;
+        }
+        
+        if ($file['size'] > 5 * 1024 * 1024) {
+            echo json_encode(['success' => false, 'message' => 'Ukuran file maksimal 5MB']);
+            return;
+        }
+        
+        // Generate unique filename
+        $proofFileName = 'proof_' . $userId . '_' . time() . '.' . $ext;
+        
+        // Upload to Supabase Storage (Profil bucket - public and already exists)
+        $uploadResult = $supabase->uploadFile(BUCKET_ATTENDANCE, $proofFileName, $file['tmp_name'], $file['type']);
+        
+        if (isset($uploadResult['error'])) {
+            // Log detailed error for debugging
+            error_log('Upload Error: ' . print_r($uploadResult, true));
+            
+            $errorMsg = 'Gagal mengupload file bukti: ' . ($uploadResult['message'] ?? 'Unknown error');
+            
+            // Add more details if available
+            if (isset($uploadResult['response'])) {
+                $errorMsg .= ' - Response: ' . $uploadResult['response'];
+            }
+            if (isset($uploadResult['url'])) {
+                $errorMsg .= ' - URL: ' . $uploadResult['url'];
+            }
+            
+            echo json_encode(['success' => false, 'message' => $errorMsg, 'debug' => $uploadResult]);
+            return;
+        }
+    }
+    
     // Insert attendance
     $attendanceData = [
         'user_id' => $userId,
         'date' => $date,
         'time' => $time,
         'status' => $status,
-        'reason' => $reason
+        'reason' => $reason,
+        'proof_file' => $proofFileName
     ];
     
     $result = $supabase->insert('attendance', $attendanceData);
     
     if (isset($result['error'])) {
+        // Delete uploaded file if database insert fails
+        if ($proofFileName) {
+            $supabase->deleteFile(BUCKET_ATTENDANCE, $proofFileName);
+        }
+        
         $errorMsg = $result['error']['message'] ?? 'Gagal menyimpan absensi';
         echo json_encode(['success' => false, 'message' => $errorMsg, 'debug' => $result['error']]);
     } else {
@@ -256,6 +313,8 @@ function getAllAttendance() {
             'time' => $timeValue,
             'status' => $att['status'],
             'reason' => $att['reason'] ?? null,
+            'proof_file' => $att['proof_file'] ?? null,
+            'proof_url' => !empty($att['proof_file']) ? $supabase->getPublicUrl(BUCKET_ATTENDANCE, $att['proof_file']) : null,
             'created_at' => $att['created_at']
         ];
     }

@@ -7,14 +7,19 @@
 define('ABSEN_ACCESS', true);
 require_once '../config.php';
 
-header('Content-Type: application/json');
+// Don't set JSON header for download action
+$action = $_POST['action'] ?? $_GET['action'] ?? '';
+if ($action !== 'download') {
+    header('Content-Type: application/json');
+}
 
 if (!isLoggedIn()) {
+    if ($action === 'download') {
+        die('Unauthorized');
+    }
     echo json_encode(['success' => false, 'message' => 'Unauthorized']);
     exit;
 }
-
-$action = $_POST['action'] ?? $_GET['action'] ?? '';
 
 switch ($action) {
     case 'upload':
@@ -232,10 +237,35 @@ function downloadCertificate() {
         die('Unauthorized');
     }
     
-    // Get signed URL and redirect
+    // Get signed URL
     $downloadUrl = $supabase->getSignedUrl(BUCKET_CERTIFICATE, $cert['certificate_file'], 60);
     
-    header('Location: ' . $downloadUrl);
+    // Fetch file from Supabase and stream to browser
+    $fileContent = @file_get_contents($downloadUrl);
+    
+    if ($fileContent === false) {
+        die('Failed to download file');
+    }
+    
+    // Detect MIME type from filename
+    $ext = strtolower(pathinfo($cert['certificate_file'], PATHINFO_EXTENSION));
+    $mimeTypes = [
+        'pdf' => 'application/pdf',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png'
+    ];
+    $mimeType = $mimeTypes[$ext] ?? 'application/octet-stream';
+    
+    // Set headers for forced download
+    header('Content-Type: ' . $mimeType);
+    header('Content-Disposition: attachment; filename="' . $cert['certificate_file'] . '"');
+    header('Content-Length: ' . strlen($fileContent));
+    header('Cache-Control: no-cache, must-revalidate');
+    header('Pragma: no-cache');
+    
+    // Output file content
+    echo $fileContent;
     exit;
 }
 ?>

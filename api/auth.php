@@ -72,18 +72,20 @@ function login() {
     // Debug log: successful login, record session id and headers
     try {
         $log = date('Y-m-d H:i:s') . " SUCCESS LOGIN: username={$username} id={$user['id']} session_id=" . session_id() . "\n";
-        $headers = headers_list();
-        $log .= "HEADERS:\n" . implode("\n", $headers) . "\n---\n";
+        $log .= "SESSION DATA: " . json_encode($_SESSION) . "\n";
+        $log .= "COOKIE: " . ($_COOKIE['PHPSESSID'] ?? 'NOT SET') . "\n---\n";
         @file_put_contents(__DIR__ . "/../logs/auth_debug.log", $log, FILE_APPEND);
     } catch (Exception $e) {
         // ignore
     }
     
+    // Send success response
     echo json_encode([
         'success' => true,
         'message' => 'Login berhasil',
         'redirect' => 'dashboard.php',
-        'session_id' => session_id()
+        'session_id' => session_id(),
+        'user_id' => $user['id']
     ]);
 }
 

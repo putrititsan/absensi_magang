@@ -1,5 +1,5 @@
 /**
- * Sistem Absensi Magang - Main JavaScript
+ * Sistem Presensi Magang - Main JavaScript
  * General functions and utilities
  */
 
@@ -370,9 +370,6 @@ if (loginForm) {
         const formData = new FormData(this);
         formData.append('action', 'login');
         
-        // Show loading
-        const loading = showLoading('Memproses login...', 'Memverifikasi kredensial Anda');
-        
         try {
             const response = await fetch('api/auth.php', {
                 method: 'POST',
@@ -382,41 +379,28 @@ if (loginForm) {
             
             const data = await response.json();
             
-            loading.close();
+            console.log('Login response:', data);
             
             if (data.success) {
-                // Show banner success
-                showBanner(
-                    `Selamat datang, ${formData.get('username')}! Mengalihkan ke dashboard...`,
-                    'success',
-                    {
-                        title: '✅ Login Berhasil!',
-                        duration: 2000
-                    }
-                );
-                
-                setTimeout(() => {
-                    window.location.href = data.redirect;
-                }, 1500);
+                // Use replace instead of href to force page reload
+                console.log('Login successful, redirecting...');
+                window.location.replace('/dashboard.php');
             } else {
-                // Show banner error for failed login
-                showBanner(
-                    data.message || 'Username atau password yang Anda masukkan salah. Silakan coba lagi.',
+                // Show error modal
+                showNotificationModal(
+                    data.message || 'Username atau password salah.',
                     'error',
                     {
-                        title: '❌ Login Gagal',
-                        duration: 4000
+                        title: 'Login Gagal'
                     }
                 );
             }
         } catch (error) {
-            loading.close();
-            showBanner(
-                'Terjadi kesalahan koneksi. Pastikan Anda terhubung ke internet dan coba lagi.',
+            showNotificationModal(
+                'Terjadi kesalahan koneksi.',
                 'error',
                 {
-                    title: '⚠️ Kesalahan Sistem',
-                    duration: 4000
+                    title: 'Error'
                 }
             );
         }
@@ -447,41 +431,34 @@ if (registerForm) {
             loading.close();
             
             if (data.success) {
-                // Show success banner
-                showBanner(
-                    'Akun berhasil dibuat! Silakan login menggunakan kredensial Anda.',
+                // Show success modal
+                showNotificationModal(
+                    'Akun berhasil dibuat! Silakan login.',
                     'success',
                     {
-                        title: '🎉 Registrasi Berhasil!',
-                        duration: 4000
+                        title: 'Registrasi Berhasil'
                     }
-                );
-                
-                registerForm.reset();
-                
-                // Auto switch to login after 2 seconds
-                setTimeout(() => {
+                ).then(() => {
+                    registerForm.reset();
                     switchTab('login');
-                }, 2000);
+                });
             } else {
-                // Show error banner
-                showBanner(
-                    data.message || 'Gagal mendaftarkan akun. Periksa kembali data yang Anda masukkan.',
+                // Show error modal
+                showNotificationModal(
+                    data.message || 'Gagal mendaftarkan akun.',
                     'error',
                     {
-                        title: '❌ Registrasi Gagal',
-                        duration: 5000
+                        title: 'Registrasi Gagal'
                     }
                 );
             }
         } catch (error) {
             loading.close();
-            showBanner(
-                'Terjadi kesalahan koneksi. Pastikan Anda terhubung ke internet dan coba lagi.',
+            showNotificationModal(
+                'Terjadi kesalahan koneksi.',
                 'error',
                 {
-                    title: '⚠️ Kesalahan Sistem',
-                    duration: 4000
+                    title: 'Error'
                 }
             );
         }
@@ -499,61 +476,52 @@ function toggleSidebar() {
 // Show confirmation modal
 function showConfirmModal(options) {
     return new Promise((resolve) => {
-        const modal = document.createElement('div');
-        modal.className = 'modal-overlay';
-        modal.innerHTML = `
-            <div class="modal modal-confirm">
-                <div class="modal-header">
-                    <h3 class="modal-title">
-                        <i class="fas ${options.icon || 'fa-question-circle'}"></i>
-                        ${options.title || 'Konfirmasi'}
-                    </h3>
+        const overlay = document.createElement('div');
+        overlay.className = 'notification-modal-overlay';
+        
+        const modalClass = options.type || 'warning';
+        
+        overlay.innerHTML = `
+            <div class="notification-modal modal-${modalClass}">
+                <div class="modal-icon">
+                    <i class="fas ${options.icon || 'fa-question-circle'}"></i>
                 </div>
-                <div class="modal-body">
-                    <p>${options.message || 'Apakah Anda yakin?'}</p>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" id="cancelBtn">
-                        <i class="fas fa-times"></i> ${options.cancelText || 'Batal'}
-                    </button>
-                    <button class="btn ${options.confirmClass || 'btn-primary'}" id="confirmBtn">
-                        <i class="fas fa-check"></i> ${options.confirmText || 'Ya'}
-                    </button>
+                <h3 class="modal-title">${options.title || 'Konfirmasi'}</h3>
+                <p class="modal-message">${options.message || 'Apakah Anda yakin?'}</p>
+                <div class="modal-buttons">
+                    <button class="modal-button secondary" id="cancelBtn">${options.cancelText || 'Batal'}</button>
+                    <button class="modal-button ${options.confirmClass === 'btn-danger' ? 'danger' : 'primary'}" id="confirmBtn">${options.confirmText || 'Ya'}</button>
                 </div>
             </div>
         `;
         
-        document.body.appendChild(modal);
+        document.body.appendChild(overlay);
+        document.body.classList.add('no-scroll');
         
-        // Focus confirm button
-        setTimeout(() => {
-            modal.querySelector('#confirmBtn')?.focus();
-        }, 100);
+        const closeModal = (result) => {
+            overlay.style.animation = 'fadeOut 0.3s ease';
+            setTimeout(() => {
+                overlay.remove();
+                document.body.classList.remove('no-scroll');
+                resolve(result);
+            }, 300);
+        };
         
         // Handle clicks
-        modal.querySelector('#cancelBtn').addEventListener('click', () => {
-            modal.remove();
-            resolve(false);
-        });
-        
-        modal.querySelector('#confirmBtn').addEventListener('click', () => {
-            modal.remove();
-            resolve(true);
-        });
+        overlay.querySelector('#cancelBtn').addEventListener('click', () => closeModal(false));
+        overlay.querySelector('#confirmBtn').addEventListener('click', () => closeModal(true));
         
         // Close on overlay click
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                modal.remove();
-                resolve(false);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                closeModal(false);
             }
         });
         
         // Close on ESC key
         const escHandler = (e) => {
             if (e.key === 'Escape') {
-                modal.remove();
-                resolve(false);
+                closeModal(false);
                 document.removeEventListener('keydown', escHandler);
             }
         };
@@ -578,18 +546,15 @@ async function logout() {
             const data = await response.json();
             
             if (data.success) {
-                showBanner(data.message || 'Anda telah berhasil keluar dari sistem', 'success', {
-                    title: '✅ Logout Berhasil',
-                    duration: 2000
-                });
-                setTimeout(() => {
+                showNotificationModal('Logout berhasil', 'success', {
+                    title: 'Logout Berhasil'
+                }).then(() => {
                     window.location.href = data.redirect;
-                }, 1000);
+                });
             }
         } catch (error) {
-            showBanner('Terjadi kesalahan saat logout.', 'error', {
-                title: '❌ Error',
-                duration: 3000
+            showNotificationModal('Terjadi kesalahan saat logout.', 'error', {
+                title: 'Error'
             });
         }
     }

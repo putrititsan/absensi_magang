@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0;url=http://localhost:8000">
+    <title>Redirect ke Aplikasi Absensi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #1E3A8A 0%, #1E293B 100%);
+            color: white;
+        }
+        .container {
+            text-align: center;
+        }
+        h1 { font-size: 2rem; margin-bottom: 1rem; }
+        p { font-size: 1.2rem; opacity: 0.9; }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 2rem auto;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        a {
+            color: white;
+            text-decoration: underline;
+            font-size: 1.1rem;
+            margin-top: 2rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Membuka Aplikasi Absensi...</h1>
+        <div class="spinner"></div>
+        <p>Anda akan diarahkan ke aplikasi dalam 1 detik</p>
+        <p style="font-size: 0.9rem; margin-top: 2rem;">Jika tidak redirect otomatis:</p>
+        <a href="http://localhost:8000">Klik di sini untuk membuka aplikasi</a>
+    </div>
+    
+    <script>
+        // Redirect setelah 1 detik
+        setTimeout(function() {
+            window.location.href = 'http://localhost:8000';
+        }, 1000);
+    </script>
+</body>
+</html>

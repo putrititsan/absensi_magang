@@ -1,5 +1,5 @@
 /**
- * Sistem Absensi Magang - Dashboard JavaScript
+ * Sistem Presensi Magang - Dashboard JavaScript
  * SPA functionality and dashboard features
  */
 
@@ -41,16 +41,24 @@ async function loadPage(page) {
     currentPage = page;
     const contentArea = document.getElementById('contentArea');
     
+    // Update active state in sidebar navigation
+    document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.classList.remove('active');
+        if (nav.getAttribute('data-page') === page) {
+            nav.classList.add('active');
+        }
+    });
+    
     // Update page title
     const titles = {
-        'absensi': { title: 'Absensi', subtitle: 'Kelola kehadiran Anda' },
-        'rekap': { title: 'Rekap Absensi', subtitle: 'Lihat riwayat kehadiran Anda' },
+        'absensi': { title: 'Presensi', subtitle: 'Kelola kehadiran Anda' },
+        'rekap': { title: 'Rekap Presensi', subtitle: 'Lihat riwayat kehadiran Anda' },
         'sertifikat-user': { title: 'Sertifikat Saya', subtitle: 'Lihat dan unduh sertifikat' },
-        'panduan': { title: 'Panduan Penggunaan', subtitle: 'Tutorial menggunakan sistem absensi' },
+        'panduan': { title: 'Panduan Penggunaan', subtitle: 'Tutorial menggunakan sistem presensi' },
         'profile': { title: 'Profile', subtitle: 'Kelola informasi akun Anda' },
         'dashboard-admin': { title: 'Dashboard Admin', subtitle: 'Ringkasan sistem' },
         'kelola-user': { title: 'Kelola User', subtitle: 'Manajemen pengguna' },
-        'kelola-absensi': { title: 'Data Absensi', subtitle: 'Lihat semua data absensi' },
+        'kelola-absensi': { title: 'Data Presensi', subtitle: 'Lihat semua data presensi' },
         'kelola-sertifikat': { title: 'Kelola Sertifikat', subtitle: 'Upload dan kelola sertifikat' },
         'admin-settings': { title: 'Pengaturan Admin', subtitle: 'Kelola username dan password' }
     };
@@ -128,13 +136,11 @@ async function checkCertificateWarning() {
                 ? `<strong>PERHATIAN!</strong> Akun Anda akan dihapus otomatis dalam <strong>${daysRemaining} hari</strong>! ${hasCertificate ? 'Segera download sertifikat Anda sekarang. <a href="#" onclick="loadPage(\'sertifikat-user\'); return false;" style="color: white; text-decoration: underline; font-weight: bold;">Lihat Sertifikat &raquo;</a>' : 'Login secara berkala untuk mempertahankan akun Anda.'}`
                 : `<strong>INFO:</strong> Akun akan dihapus otomatis pada <strong>${deleteDate.toLocaleDateString('id-ID')}</strong> (${daysRemaining} hari lagi) karena tidak ada aktivitas login. ${hasCertificate ? 'Segera download sertifikat Anda! <a href="#" onclick="loadPage(\'sertifikat-user\'); return false;" style="color: white; text-decoration: underline;">Lihat Sertifikat &raquo;</a>' : 'Login secara berkala untuk mempertahankan akun.'}`;
             
-            showBanner(
+            showNotificationModal(
                 warningMessage,
                 daysRemaining <= 7 ? 'error' : 'warning',
                 {
-                    title: daysRemaining <= 7 ? '🚨 URGENT!' : '📋 Informasi Penting',
-                    duration: 0, // Don't auto-close
-                    persistent: true
+                    title: daysRemaining <= 7 ? '🚨 URGENT!' : '📋 Informasi Penting'
                 }
             );
         }
@@ -150,103 +156,33 @@ function loadPanduanPage() {
     content.innerHTML = `
         <div class="box">
             <div class="box-header">
-                <h2 class="box-title"><i class="fas fa-book-open"></i> Panduan Penggunaan Sistem</h2>
+                <h2 class="box-title"><i class="fas fa-book-open"></i> Panduan Presensi Magang</h2>
             </div>
             
-            <div style="padding: 20px;">
-                <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 30px; border-radius: 4px;">
-                    <h3 style="margin-top: 0; color: #856404;"><i class="fas fa-exclamation-triangle"></i> Peringatan Penting!</h3>
-                    <p style="margin-bottom: 0; color: #856404; line-height: 1.6;">
-                        <strong>Sistem akan otomatis menghapus akun Anda pada H+30 setelah sertifikat dikirim oleh admin.</strong><br>
-                        Pastikan Anda segera <strong>download sertifikat</strong> setelah menerimanya untuk menghindari kehilangan data.
-                    </p>
+            <div style="padding: 20px; text-align: center;">
+                <div style="margin-bottom: 30px;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--gray-900); margin: 0;">
+                        Panduan Sistem Presensi Magang Disperindag Jateng
+                    </h2>
                 </div>
                 
-                <div class="panduan-section">
-                    <h3><i class="fas fa-calendar-check" style="color: #1a3a52;"></i> 1. Melakukan Absensi</h3>
-                    <ol style="line-height: 1.8;">
-                        <li>Klik menu <strong>"Absensi"</strong> di sidebar</li>
-                        <li>Pilih status kehadiran:
-                            <ul>
-                                <li><strong>Hadir</strong> - Jika Anda hadir/bekerja hari ini</li>
-                                <li><strong>Izin</strong> - Jika Anda berhalangan hadir (wajib isi alasan)</li>
-                            </ul>
-                        </li>
-                        <li>Jika memilih "Izin", isi alasan pada kolom keterangan</li>
-                        <li>Klik tombol <strong>"Simpan Absensi"</strong></li>
-                        <li><em>Catatan: Absensi hanya bisa dilakukan 1x per hari</em></li>
-                    </ol>
-                </div>
-                
-                <div class="panduan-section" style="margin-top: 30px;">
-                    <h3><i class="fas fa-chart-bar" style="color: #1a3a52;"></i> 2. Melihat Rekap Absensi</h3>
-                    <ol style="line-height: 1.8;">
-                        <li>Klik menu <strong>"Rekap Absensi"</strong> di sidebar</li>
-                        <li>Anda dapat melihat:
-                            <ul>
-                                <li>Total kehadiran, izin, dan persentase</li>
-                                <li>Riwayat absensi per tanggal</li>
-                                <li>Status dan keterangan setiap absensi</li>
-                            </ul>
-                        </li>
-                        <li>Klik tombol <strong>"📄 Download PDF"</strong> untuk export rekap dalam format PDF</li>
-                    </ol>
-                </div>
-                
-                <div class="panduan-section" style="margin-top: 30px;">
-                    <h3><i class="fas fa-certificate" style="color: #1a3a52;"></i> 3. Sertifikat Magang</h3>
-                    <ol style="line-height: 1.8;">
-                        <li>Klik menu <strong>"Sertifikat Saya"</strong> di sidebar</li>
-                        <li>Jika admin sudah mengupload, sertifikat akan muncul di halaman ini</li>
-                        <li>Klik <strong>"Lihat"</strong> untuk melihat preview sertifikat</li>
-                        <li>Klik <strong>"Download"</strong> untuk menyimpan sertifikat ke komputer Anda</li>
-                        <li><strong style="color: #dc3545;">⚠️ PENTING: Segera download setelah menerima! Akun akan dihapus H+30 setelah sertifikat dikirim.</strong></li>
-                    </ol>
-                </div>
-                
-                <div class="panduan-section" style="margin-top: 30px;">
-                    <h3><i class="fas fa-user-circle" style="color: #1a3a52;"></i> 4. Mengatur Profile</h3>
-                    <ol style="line-height: 1.8;">
-                        <li>Klik menu <strong>"Profile"</strong> di sidebar</li>
-                        <li>Untuk mengubah foto profil:
-                            <ul>
-                                <li>Klik tombol <strong>"Ganti Foto"</strong></li>
-                                <li>Pilih file gambar (JPG, PNG, max 2MB)</li>
-                                <li>Foto akan langsung ter-upload</li>
-                            </ul>
-                        </li>
-                        <li>Untuk mengubah data profil:
-                            <ul>
-                                <li>Edit <strong>Nama Lengkap, Divisi, Tanggal Mulai/Selesai Magang</strong></li>
-                                <li>Klik tombol <strong>"Simpan Perubahan"</strong></li>
-                            </ul>
-                        </li>
-                        <li><em>Catatan: Username dan Email tidak dapat diubah</em></li>
-                    </ol>
-                </div>
-                
-                <div style="background: #d1ecf1; border-left: 4px solid #0c5460; padding: 15px; margin-top: 30px; border-radius: 4px;">
-                    <h3 style="margin-top: 0; color: #0c5460;"><i class="fas fa-info-circle"></i> Tips & Catatan</h3>
-                    <ul style="line-height: 1.8; color: #0c5460; margin-bottom: 0;">
-                        <li>Pastikan melakukan absensi setiap hari kerja</li>
-                        <li>Hubungi admin jika ada kendala atau pertanyaan</li>
-                        <li>Simpan username dan password Anda dengan aman</li>
-                        <li>Download sertifikat segera setelah tersedia</li>
-                        <li>Data akun akan terhapus permanen setelah H+30 sertifikat dikirim</li>
-                    </ul>
-                </div>
-                
-                <div style="text-align: center; margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                    <i class="fas fa-question-circle" style="font-size: 48px; color: #1a3a52; margin-bottom: 15px;"></i>
-                    <h3 style="margin: 10px 0;">Butuh Bantuan?</h3>
-                    <p style="color: #6c757d;">Hubungi administrator jika mengalami kesulitan menggunakan sistem</p>
+                <div style="margin: 30px auto; max-width: 1000px;">
+                    <img src="assets/PANDUAN PRESENSI MAGANG REV.png" 
+                         alt="Panduan Presensi Magang" 
+                         style="width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e5e7eb;"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div id="panduanImageError" style="display: none; padding: 40px; background: #f8f9fa; border-radius: 8px; border: 2px dashed #d1d5db;">
+                        <i class="fas fa-image" style="font-size: 48px; color: #9ca3af; margin-bottom: 15px;"></i>
+                        <h3 style="color: #6b7280; margin: 10px 0;">File gambar panduan belum tersedia</h3>
+                        <p style="color: #9ca3af; margin: 10px 0;">Silakan letakkan file <strong>PANDUAN PRESENSI MAGANG REV.png</strong> di folder <code>assets/</code></p>
+                    </div>
                 </div>
             </div>
         </div>
     `;
 }
 
-// Absensi Page
+// Presensi Page
 async function loadAbsensiPage() {
     const content = document.getElementById('contentArea');
     
@@ -258,11 +194,11 @@ async function loadAbsensiPage() {
         content.innerHTML = `
             <div class="box">
                 <div class="box-header">
-                    <h2 class="box-title"><i class="fas fa-check-circle"></i> Absensi Hari Ini</h2>
+                    <h2 class="box-title"><i class="fas fa-check-circle"></i> Presensi Hari Ini</h2>
                 </div>
                 <div class="empty-state">
                     <i class="fas fa-check-circle" style="color: var(--secondary-color);"></i>
-                    <h3>Anda sudah melakukan absensi hari ini</h3>
+                    <h3>Anda sudah melakukan presensi hari ini</h3>
                     <p>Status: <strong>${data.data.status === 'hadir' ? 'Hadir' : 'Izin'}</strong></p>
                     ${data.data.reason ? `<p>Alasan: ${data.data.reason}</p>` : ''}
                     <button class="btn btn-outline mt-2" onclick="loadPage('rekap')">
@@ -277,7 +213,7 @@ async function loadAbsensiPage() {
     content.innerHTML = `
         <div class="box">
             <div class="box-header">
-                <h2 class="box-title"><i class="fas fa-calendar-check"></i> Form Absensi</h2>
+                <h2 class="box-title"><i class="fas fa-calendar-check"></i> Form Presensi</h2>
             </div>
             
             <form id="absensiForm">
@@ -298,27 +234,45 @@ async function loadAbsensiPage() {
                 
                 <div class="form-group hidden" id="reasonGroup">
                     <label for="reason">
-                        <i class="fas fa-comment"></i> Alasan Izin
+                        <i class="fas fa-comment"></i> Alasan Izin <span class="required">*</span>
                     </label>
                     <textarea id="reason" name="reason" rows="3" placeholder="Jelaskan alasan izin Anda..."></textarea>
                 </div>
                 
-                <button type="submit" class="btn btn-primary btn-block">
-                    <i class="fas fa-save"></i> Simpan Absensi
-                </button>
+                <div class="form-group hidden" id="proofGroup">
+                    <label for="proofFile">
+                        <i class="fas fa-file-upload"></i> Bukti Pendukung <span class="required">*</span>
+                    </label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="proofFile" name="proof_file" accept="image/*,.pdf,.doc,.docx" style="display: none;">
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('proofFile').click()">
+                            <i class="fas fa-paperclip"></i> Pilih File
+                        </button>
+                        <span id="fileName" class="file-name-display">Belum ada file dipilih</span>
+                    </div>
+                    <small class="form-hint">
+                        <i class="fas fa-info-circle"></i> Format yang didukung: Foto (JPG, PNG), PDF, atau Dokumen (DOC, DOCX). Maksimal 5MB.
+                    </small>
+                </div>
+                
+                <div style="display: flex; justify-content: center; margin-top: var(--space-md);">
+                    <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem; font-size: 0.95rem;">
+                        <i class="fas fa-save"></i> Simpan Presensi
+                    </button>
+                </div>
             </form>
         </div>
         
         <div class="box">
             <div class="box-header">
-                <h2 class="box-title"><i class="fas fa-chart-line"></i> Statistik Absensi</h2>
+                <h2 class="box-title"><i class="fas fa-chart-line"></i> Statistik Presensi</h2>
             </div>
             <div class="cards-grid" id="statsCards">
                 <div class="card">
                     <div class="card-icon primary">
                         <i class="fas fa-calendar"></i>
                     </div>
-                    <p class="card-title">Total Absensi</p>
+                    <p class="card-title">Total Presensi</p>
                     <h3 class="card-value">-</h3>
                 </div>
                 <div class="card">
@@ -350,18 +304,49 @@ async function loadAbsensiPage() {
             const status = this.getAttribute('data-status');
             document.getElementById('attendanceStatus').value = status;
             
-            // Show/hide reason field
+            // Show/hide reason and proof fields
             const reasonGroup = document.getElementById('reasonGroup');
+            const proofGroup = document.getElementById('proofGroup');
             const reasonTextarea = document.getElementById('reason');
+            const proofFile = document.getElementById('proofFile');
+            
             if (status === 'izin') {
                 reasonGroup.classList.remove('hidden');
+                proofGroup.classList.remove('hidden');
                 reasonTextarea.setAttribute('required', 'required');
+                proofFile.setAttribute('required', 'required');
             } else {
                 reasonGroup.classList.add('hidden');
+                proofGroup.classList.add('hidden');
                 reasonTextarea.removeAttribute('required');
-                reasonTextarea.value = ''; // Clear value when hidden
+                proofFile.removeAttribute('required');
+                reasonTextarea.value = '';
+                proofFile.value = '';
+                document.getElementById('fileName').textContent = 'Belum ada file dipilih';
             }
         });
+    });
+    
+    // File upload handler
+    document.getElementById('proofFile').addEventListener('change', function(e) {
+        const fileName = document.getElementById('fileName');
+        if (this.files.length > 0) {
+            const file = this.files[0];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            
+            if (file.size > maxSize) {
+                showNotificationModal('Ukuran file maksimal 5MB!', 'error', { title: '❌ File Terlalu Besar' });
+                this.value = '';
+                fileName.textContent = 'Belum ada file dipilih';
+                return;
+            }
+            
+            fileName.textContent = file.name;
+            fileName.style.color = '#10b981';
+        } else {
+            fileName.textContent = 'Belum ada file dipilih';
+            fileName.style.color = '#64748b';
+        }
     });
     
     // Form submission
@@ -371,7 +356,7 @@ async function loadAbsensiPage() {
         const formData = new FormData(this);
         formData.append('action', 'submit');
         
-        const loading = showLoading('Mengirim absensi...', 'Menyimpan data kehadiran Anda');
+        const loading = showLoading('Mengirim presensi...', 'Menyimpan data kehadiran Anda');
         
         try {
             const response = await fetch('api/attendance.php', {
@@ -384,13 +369,12 @@ async function loadAbsensiPage() {
             loading.close();
             
             if (data.success) {
-                // Show banner success
-                showBanner(
-                    data.message || 'Absensi Anda telah berhasil disimpan!',
+                // Show success notification
+                showNotificationModal(
+                    data.message || 'Presensi Anda telah berhasil disimpan!',
                     'success',
                     {
-                        title: '✅ Absensi Berhasil Disimpan',
-                        duration: 3000
+                        title: '✅ Presensi Berhasil Disimpan'
                     }
                 );
                 
@@ -400,27 +384,28 @@ async function loadAbsensiPage() {
                 document.querySelector('[data-status="hadir"]').classList.add('active');
                 document.getElementById('attendanceStatus').value = 'hadir';
                 document.getElementById('reasonGroup').classList.add('hidden');
+                document.getElementById('proofGroup').classList.add('hidden');
                 document.getElementById('reason').removeAttribute('required');
+                document.getElementById('proofFile').removeAttribute('required');
+                document.getElementById('fileName').textContent = 'Belum ada file dipilih';
                 
                 setTimeout(() => loadPage('absensi'), 1500);
             } else {
-                showBanner(
-                    data.message || 'Gagal menyimpan absensi. Silakan coba lagi.',
+                showNotificationModal(
+                    data.message || 'Gagal menyimpan presensi. Silakan coba lagi.',
                     'error',
                     {
-                        title: '❌ Gagal Menyimpan',
-                        duration: 4000
+                        title: '❌ Penyimpanan Gagal'
                     }
                 );
             }
         } catch (error) {
             loading.close();
-            showBanner(
+            showNotificationModal(
                 'Terjadi kesalahan koneksi. Pastikan Anda terhubung ke internet.',
                 'error',
                 {
-                    title: '⚠️ Kesalahan Sistem',
-                    duration: 4000
+                    title: '❌ Kesalahan Sistem'
                 }
             );
         }
@@ -444,17 +429,22 @@ async function loadAttendanceStats() {
     }
 }
 
-// Rekap Absensi Page
+// Rekap Presensi Page
 async function loadRekapPage() {
     const content = document.getElementById('contentArea');
     
     content.innerHTML = `
         <div class="box">
             <div class="box-header">
-                <h2 class="box-title"><i class="fas fa-chart-bar"></i> Rekap Absensi</h2>
-                <button class="btn btn-primary" onclick="downloadReport()">
-                    <i class="fas fa-download"></i> Download PDF
-                </button>
+                <h2 class="box-title"><i class="fas fa-chart-bar"></i> Rekap Presensi</h2>
+                <div>
+                    <button class="btn btn-primary btn-sm" onclick="downloadReportPDF()" style="margin-right: 8px;">
+                        <i class="fas fa-file-pdf"></i> Download PDF
+                    </button>
+                    <button class="btn btn-success btn-sm" onclick="downloadReportCSV()">
+                        <i class="fas fa-file-excel"></i> Download Excel/CSV
+                    </button>
+                </div>
             </div>
             
             <div class="table-container">
@@ -466,11 +456,12 @@ async function loadRekapPage() {
                             <th>Jam</th>
                             <th>Status</th>
                             <th>Keterangan</th>
+                            <th>Bukti Izin</th>
                         </tr>
                     </thead>
                     <tbody id="rekapTable">
                         <tr>
-                            <td colspan="5" class="text-center">Memuat data...</td>
+                            <td colspan="6" class="text-center">Memuat data...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -486,26 +477,90 @@ async function loadRekapPage() {
         const tbody = document.getElementById('rekapTable');
         
         if (data.success && data.data.length > 0) {
-            tbody.innerHTML = data.data.map((item, index) => `
-                <tr>
-                    <td>${index + 1}</td>
-                    <td>${formatDateIndo(item.date)}</td>
-                    <td>${formatTime(item.time)}</td>
-                    <td><span class="status-${item.status}">${item.status === 'hadir' ? 'Hadir' : 'Izin'}</span></td>
-                    <td>${item.reason || '-'}</td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = data.data.map((item, index) => {
+                let proofCell = '-';
+                if (item.status === 'izin' && item.proof_file) {
+                    const proofUrl = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET_ATTENDANCE + '/' + item.proof_file;
+                    const fileExt = item.proof_file.split('.').pop().toLowerCase();
+                    if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExt)) {
+                        proofCell = `<a href="${proofUrl}" target="_blank" style="color: #3498db; text-decoration: none;"><i class="fas fa-image"></i> Lihat</a>`;
+                    } else if (fileExt === 'pdf') {
+                        proofCell = `<a href="${proofUrl}" target="_blank" style="color: #e74c3c; text-decoration: none;"><i class="fas fa-file-pdf"></i> Lihat</a>`;
+                    } else {
+                        proofCell = `<a href="${proofUrl}" target="_blank" style="color: #95a5a6; text-decoration: none;"><i class="fas fa-file"></i> Lihat</a>`;
+                    }
+                }
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${formatDateIndo(item.date)}</td>
+                        <td>${formatTime(item.time)}</td>
+                        <td><span class="status-${item.status}">${item.status === 'hadir' ? 'Hadir' : 'Izin'}</span></td>
+                        <td>${item.reason || '-'}</td>
+                        <td>${proofCell}</td>
+                    </tr>
+                `;
+            }).join('');
         } else {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center">Belum ada data absensi</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Belum ada data presensi</td></tr>';
         }
     } catch (error) {
-        document.getElementById('rekapTable').innerHTML = '<tr><td colspan="5" class="text-center">Gagal memuat data</td></tr>';
+        document.getElementById('rekapTable').innerHTML = '<tr><td colspan="6" class="text-center">Gagal memuat data</td></tr>';
     }
 }
 
 // Download report
-function downloadReport() {
+// Download report as PDF (print to PDF)
+function downloadReportPDF() {
     window.open('api/report.php?format=download', '_blank');
+}
+
+// Download report as CSV/Excel
+async function downloadReportCSV() {
+    try {
+        const response = await fetch('api/report.php?format=csv');
+        
+        if (!response.ok) {
+            throw new Error('Gagal mendownload laporan');
+        }
+        
+        // Get the blob from response
+        const blob = await response.blob();
+        
+        // Create download link
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        
+        // Set filename with current date
+        const today = new Date().toISOString().split('T')[0];
+        a.download = `Laporan_Presensi_${today}.csv`;
+        
+        document.body.appendChild(a);
+        a.click();
+        
+        // Clean up
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        showNotificationModal(
+            'Laporan Excel berhasil diunduh ke device Anda! Bisa dibuka dengan Excel atau Google Sheets.',
+            'success',
+            {
+                title: '✅ Download Berhasil'
+            }
+        );
+    } catch (error) {
+        console.error('Download error:', error);
+        showNotificationModal(
+            'Gagal mengunduh laporan. Silakan coba lagi.',
+            'error',
+            {
+                title: '❌ Download Gagal'
+            }
+        );
+    }
 }
 
 // Sertifikat User Page
@@ -539,7 +594,7 @@ async function loadSertifikatUserPage() {
             
             // Warning banner HTML
             const warningBanner = daysRemaining > 0 ? `
-                <div style="background: ${daysRemaining <= 7 ? '#dc3545' : '#ffc107'}; color: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; border-left: 5px solid ${daysRemaining <= 7 ? '#a71d2a' : '#d39e00'};">
+                <div style="background: ${daysRemaining <= 7 ? '#dc3545' : '#ffc107'}; color: white; padding: 20px; margin-top: 20px; border-radius: 8px; border-left: 5px solid ${daysRemaining <= 7 ? '#a71d2a' : '#d39e00'};">
                     <h3 style="margin: 0 0 10px 0; font-size: 18px;">
                         <i class="fas fa-exclamation-triangle"></i> 
                         ${daysRemaining <= 7 ? 'PERHATIAN URGENT!' : 'Informasi Penting'}
@@ -553,26 +608,23 @@ async function loadSertifikatUserPage() {
                 </div>
             ` : '';
             
-            container.innerHTML = warningBanner + data.data.map(cert => `
+            container.innerHTML = data.data.map(cert => `
                 <div class="certificate-card">
-                    <div class="certificate-icon">
-                        <i class="fas fa-certificate"></i>
-                    </div>
                     <div class="certificate-info">
                         <h3>Sertifikat Magang</h3>
                         <p>Diupload oleh: ${cert.uploaded_by_name}</p>
                         <p>Tanggal: ${formatDateIndo(cert.uploaded_at)}</p>
                     </div>
-                    <div class="table-actions">
-                        <button class="btn btn-primary btn-sm" onclick="window.open('${cert.certificate_url}', '_blank')">
+                    <div class="table-actions" style="display: flex; gap: 8px; align-items: center;">
+                        <button class="btn btn-primary btn-sm" onclick="window.open('${cert.certificate_url}', '_blank')" style="flex: 1; min-width: 90px;">
                             <i class="fas fa-eye"></i> Lihat
                         </button>
-                        <button class="btn btn-secondary btn-sm" onclick="window.location.href='api/certificate.php?action=download&id=${cert.id}'">
+                        <button class="btn btn-secondary btn-sm" onclick="downloadCertificateFile(${cert.id}, '${cert.certificate_file}')" style="flex: 1; min-width: 110px;">
                             <i class="fas fa-download"></i> Download
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `).join('') + warningBanner;
         } else {
             container.innerHTML = `
                 <div class="empty-state">
@@ -597,21 +649,20 @@ async function loadProfilePage() {
                 <h2 class="box-title"><i class="fas fa-user-circle"></i> Informasi Profile</h2>
             </div>
             
-            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
-                <div>
-                    <div class="image-preview">
-                        <img src="${userData.profile_photo ? SUPABASE_URL + '/storage/v1/object/public/' + BUCKET_PROFILE + '/' + userData.profile_photo : 'assets/default-avatar.svg'}" id="profilePreview" alt="Profile" onerror="this.src='assets/default-avatar.svg'">
-                    </div>
-                    <form id="photoForm" class="mt-2">
-                        <input type="file" name="photo" id="photoInput" accept="image/*" style="display: none;">
-                        <button type="button" class="btn btn-outline btn-block" onclick="document.getElementById('photoInput').click()">
-                            <i class="fas fa-upload"></i> Ganti Foto
-                        </button>
-                    </form>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div class="image-preview" style="display: inline-block; margin: 0 auto; width: 180px; height: 180px; border-radius: 50%; overflow: hidden; border: 4px solid #e0e0e0;">
+                    <img src="${userData.profile_photo ? SUPABASE_URL + '/storage/v1/object/public/' + BUCKET_PROFILE + '/' + userData.profile_photo : 'assets/default-avatar.svg'}" id="profilePreview" alt="Profile" onerror="this.src='assets/default-avatar.svg'" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
-                
-                <div>
-                    <form id="profileForm">
+                <form id="photoForm" class="mt-2">
+                    <input type="file" name="photo" id="photoInput" accept="image/*" style="display: none;">
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('photoInput').click()">
+                        <i class="fas fa-upload"></i> Ganti Foto
+                    </button>
+                </form>
+            </div>
+            
+            <div style="max-width: 800px; margin: 0 auto;">
+                <form id="profileForm">
                         <div class="form-group">
                             <label><i class="fas fa-user"></i> Username</label>
                             <input type="text" value="${userData.username}" disabled>
@@ -651,7 +702,6 @@ async function loadProfilePage() {
                         </button>
                     </form>
                 </div>
-            </div>
         </div>
     `;
     
@@ -685,18 +735,24 @@ async function loadProfilePage() {
             loading.close();
             
             if (data.success) {
-                showBanner('Foto profil berhasil diperbarui!', 'success', {
-                    title: '📸 Upload Berhasil',
-                    duration: 3000
-                });
-                // Update sidebar avatar
-                document.getElementById('sidebarAvatar').src = data.photo_url;
+                showNotificationModal(
+                    'Foto profil berhasil diperbarui dengan gambar terbaru.',
+                    'success',
+                    {
+                        title: '✅ Upload Berhasil'
+                    }
+                );
+                // Update topbar avatar
+                const topbarAvatar = document.querySelector('.topbar-user-avatar img');
+                if (topbarAvatar) {
+                    topbarAvatar.src = data.photo_url;
+                }
             } else {
-                showBanner(data.message, 'error', { title: '❌ Upload Gagal!', duration: 4000 });
+                showNotificationModal(data.message || 'Gagal mengupload foto profil.', 'error', { title: '❌ Upload Gagal' });
             }
         } catch (error) {
             loading.close();
-            showBanner('Gagal mengupload foto', 'error', { title: '❌ Error!', duration: 4000 });
+            showNotificationModal('Terjadi kesalahan saat mengupload foto. Silakan coba lagi.', 'error', { title: '❌ Upload Gagal' });
         }
     });
     
@@ -716,12 +772,11 @@ async function loadProfilePage() {
             const data = await response.json();
             
             if (data.success) {
-                showBanner(
+                showNotificationModal(
                     'Profil Anda telah berhasil diperbarui dengan data terbaru.',
                     'success',
                     {
-                        title: '✨ Profil Diperbarui!',
-                        duration: 3000
+                        title: '✅ Profil Berhasil Diperbarui'
                     }
                 );
                 
@@ -733,22 +788,20 @@ async function loadProfilePage() {
                     userData.internship_end_date = formData.get('internship_end_date');
                 }
             } else {
-                showBanner(
+                showNotificationModal(
                     data.message || 'Gagal menyimpan perubahan profil. Silakan coba lagi.',
                     'error',
                     {
-                        title: '❌ Gagal Menyimpan',
-                        duration: 4000
+                        title: '❌ Penyimpanan Gagal'
                     }
                 );
             }
         } catch (error) {
-            showBanner(
+            showNotificationModal(
                 'Terjadi kesalahan saat menyimpan. Periksa koneksi internet Anda.',
                 'error',
                 {
-                    title: '⚠️ Kesalahan Sistem',
-                    duration: 4000
+                    title: '❌ Kesalahan Sistem'
                 }
             );
         }
@@ -837,12 +890,11 @@ async function loadAdminSettingsPage() {
             loading.close();
             
             if (data.success) {
-                showBanner(
+                showNotificationModal(
                     'Username Anda telah berhasil diperbarui. Silakan login kembali dengan username baru.',
                     'success',
                     {
-                        title: '✅ Username Diperbarui!',
-                        duration: 5000
+                        title: '✅ Username Berhasil Diperbarui'
                     }
                 );
                 // Redirect to login after 2 seconds
@@ -850,11 +902,11 @@ async function loadAdminSettingsPage() {
                     window.location.href = 'index.php';
                 }, 2000);
             } else {
-                showBanner(data.message || 'Gagal mengubah username', 'error', { title: '❌ Gagal!', duration: 4000 });
+                showNotificationModal(data.message || 'Gagal mengubah username. Silakan coba lagi.', 'error', { title: '❌ Perubahan Gagal' });
             }
         } catch (error) {
             loading.close();
-            showBanner('Terjadi kesalahan saat mengubah username', 'error', { title: '❌ Error!', duration: 4000 });
+            showNotificationModal('Terjadi kesalahan saat mengubah username. Silakan coba lagi.', 'error', { title: '❌ Kesalahan Sistem' });
         }
     });
     
@@ -867,7 +919,7 @@ async function loadAdminSettingsPage() {
         
         // Validate password match
         if (newPassword !== confirmPassword) {
-            showBanner('Password baru dan konfirmasi password tidak cocok', 'error', { title: '❌ Validasi Gagal!', duration: 4000 });
+            showNotificationModal('Password baru dan konfirmasi password tidak cocok. Pastikan keduanya sama.', 'error', { title: '❌ Validasi Gagal' });
             return;
         }
         
@@ -887,12 +939,11 @@ async function loadAdminSettingsPage() {
             loading.close();
             
             if (data.success) {
-                showBanner(
+                showNotificationModal(
                     'Password Anda telah berhasil diperbarui. Silakan login kembali dengan password baru.',
                     'success',
                     {
-                        title: '✅ Password Diperbarui!',
-                        duration: 5000
+                        title: '✅ Password Berhasil Diperbarui'
                     }
                 );
                 // Redirect to login after 2 seconds
@@ -900,11 +951,11 @@ async function loadAdminSettingsPage() {
                     window.location.href = 'index.php';
                 }, 2000);
             } else {
-                showBanner(data.message || 'Gagal mengubah password', 'error', { title: '❌ Gagal!', duration: 4000 });
+                showNotificationModal(data.message || 'Gagal mengubah password. Silakan coba lagi.', 'error', { title: '❌ Perubahan Gagal' });
             }
         } catch (error) {
             loading.close();
-            showBanner('Terjadi kesalahan saat mengubah password', 'error', { title: '❌ Error!', duration: 4000 });
+            showNotificationModal('Terjadi kesalahan saat mengubah password. Silakan coba lagi.', 'error', { title: '❌ Kesalahan Sistem' });
         }
     });
 }
@@ -926,7 +977,7 @@ async function loadDashboardAdminPage() {
                 <div class="card-icon success">
                     <i class="fas fa-calendar-check"></i>
                 </div>
-                <p class="card-title">Absensi Hari Ini</p>
+                <p class="card-title">Presensi Hari Ini</p>
                 <h3 class="card-value">-</h3>
             </div>
             <div class="card">
@@ -940,7 +991,7 @@ async function loadDashboardAdminPage() {
                 <div class="card-icon danger">
                     <i class="fas fa-chart-line"></i>
                 </div>
-                <p class="card-title">Absensi Bulan Ini</p>
+                <p class="card-title">Presensi Bulan Ini</p>
                 <h3 class="card-value">-</h3>
             </div>
         </div>
@@ -958,11 +1009,12 @@ async function loadDashboardAdminPage() {
                             <th>Jam</th>
                             <th>Status</th>
                             <th>Keterangan</th>
+                            <th>Bukti Izin</th>
                         </tr>
                     </thead>
                     <tbody id="recentActivities">
                         <tr>
-                            <td colspan="5" class="text-center">Memuat data...</td>
+                            <td colspan="6" class="text-center">Memuat data...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -985,17 +1037,26 @@ async function loadDashboardAdminPage() {
             // Recent activities
             const tbody = document.getElementById('recentActivities');
             if (data.data.recent_activities.length > 0) {
-                tbody.innerHTML = data.data.recent_activities.map(item => `
-                    <tr>
-                        <td>${item.full_name}</td>
-                        <td>${formatDateIndo(item.date)}</td>
-                        <td>${formatTime(item.time)}</td>
-                        <td><span class="status-${item.status}">${item.status === 'hadir' ? 'Hadir' : 'Izin'}</span></td>
-                        <td>${item.reason || '-'}</td>
-                    </tr>
-                `).join('');
+                tbody.innerHTML = data.data.recent_activities.map(item => {
+                    let proofCell = '-';
+                    if (item.status === 'izin' && item.proof_file) {
+                        // Gunakan proof_url jika ada, fallback ke proof_file
+                        const url = item.proof_url || (window.SUPABASE_PUBLIC_URL ? `${window.SUPABASE_PUBLIC_URL}/storage/v1/object/public/attendance-proofs/${item.proof_file}` : `https://YOUR_PROJECT.supabase.co/storage/v1/object/public/attendance-proofs/${item.proof_file}`);
+                        proofCell = `<a href="${url}" target="_blank" class="btn btn-sm btn-info">Lihat</a>`;
+                    }
+                    return `
+                        <tr>
+                            <td>${item.full_name}</td>
+                            <td>${formatDateIndo(item.date)}</td>
+                            <td>${formatTime(item.time)}</td>
+                            <td><span class="status-${item.status}">${item.status === 'hadir' ? 'Hadir' : 'Izin'}</span></td>
+                            <td>${item.reason || '-'}</td>
+                            <td>${proofCell}</td>
+                        </tr>
+                    `;
+                }).join('');
             } else {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Belum ada aktivitas</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Belum ada aktivitas</td></tr>';
             }
         }
     } catch (error) {
@@ -1020,7 +1081,7 @@ async function loadKelolaUserPage() {
                             <th>Nama Lengkap</th>
                             <th>Email</th>
                             <th>Divisi</th>
-                            <th>Total Absensi</th>
+                            <th>Total Presensi</th>
                             <th>Sertifikat</th>
                             <th>Aksi</th>
                         </tr>
@@ -1092,31 +1153,30 @@ async function deleteUser(userId, username) {
         const data = await response.json();
         
         if (data.success) {
-            showBanner(
+            showNotificationModal(
                 'User telah berhasil dihapus dari sistem.',
                 'success',
                 {
-                    title: '🗑️ User Berhasil Dihapus',
-                    duration: 3000
+                    title: '🗑️ User Berhasil Dihapus'
                 }
             );
             loadKelolaUserPage();
         } else {
-            showBanner(data.message, 'error', { title: '❌ Gagal!', duration: 4000 });
+            showNotificationModal(data.message || 'Gagal menghapus user. Silakan coba lagi.', 'error', { title: '❌ Penghapusan Gagal' });
         }
     } catch (error) {
-        showBanner('Gagal menghapus user', 'error', { title: '❌ Error!', duration: 4000 });
+        showNotificationModal('Terjadi kesalahan saat menghapus user. Silakan coba lagi.', 'error', { title: '❌ Kesalahan Sistem' });
     }
 }
 
-// Kelola Absensi Page
+// Kelola Presensi Page
 async function loadKelolaAbsensiPage() {
     const content = document.getElementById('contentArea');
     
     content.innerHTML = `
         <div class="box">
             <div class="box-header">
-                <h2 class="box-title"><i class="fas fa-clipboard-list"></i> Data Absensi</h2>
+                <h2 class="box-title"><i class="fas fa-clipboard-list"></i> Data Presensi</h2>
             </div>
             <div class="table-container">
                 <table>
@@ -1128,11 +1188,12 @@ async function loadKelolaAbsensiPage() {
                             <th>Jam</th>
                             <th>Status</th>
                             <th>Keterangan</th>
+                            <th>Bukti</th>
                         </tr>
                     </thead>
                     <tbody id="absensiTable">
                         <tr>
-                            <td colspan="6" class="text-center">Memuat data...</td>
+                            <td colspan="7" class="text-center">Memuat data...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1156,10 +1217,18 @@ async function loadKelolaAbsensiPage() {
                     <td>${formatTime(item.time)}</td>
                     <td><span class="status-${item.status}">${item.status === 'hadir' ? 'Hadir' : 'Izin'}</span></td>
                     <td>${item.reason || '-'}</td>
+                    <td>
+                        ${item.proof_url 
+                            ? `<button class="btn btn-secondary btn-sm" onclick="window.open('${item.proof_url}', '_blank')" title="Lihat Bukti">
+                                <i class="fas fa-file-alt"></i> Lihat
+                            </button>`
+                            : '<span style="color: #94a3b8;">-</span>'
+                        }
+                    </td>
                 </tr>
             `).join('');
         } else {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Belum ada data</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center">Belum ada data</td></tr>';
         }
     } catch (error) {
         document.getElementById('absensiTable').innerHTML = '<tr><td colspan="6" class="text-center">Gagal memuat data</td></tr>';
@@ -1259,22 +1328,21 @@ async function loadKelolaSertifikatPage() {
             loading.close();
             
             if (data.success) {
-                showBanner(
+                showNotificationModal(
                     'Sertifikat berhasil diupload dan tersimpan di sistem.',
                     'success',
                     {
-                        title: '📄 Upload Berhasil!',
-                        duration: 3000
+                        title: '✅ Upload Berhasil'
                     }
                 );
                 this.reset();
                 loadCertificatesTable();
             } else {
-                showBanner(data.message, 'error', { title: '❌ Upload Gagal!', duration: 4000 });
+                showNotificationModal(data.message || 'Gagal mengupload sertifikat.', 'error', { title: '❌ Upload Gagal' });
             }
         } catch (error) {
             loading.close();
-            showBanner('Gagal mengupload sertifikat', 'error', { title: '❌ Error!', duration: 4000 });
+            showNotificationModal('Terjadi kesalahan saat mengupload sertifikat. Silakan coba lagi.', 'error', { title: '❌ Upload Gagal' });
         }
     });
 }
@@ -1296,10 +1364,13 @@ async function loadCertificatesTable() {
                     <td>${formatDateIndo(cert.uploaded_at)}</td>
                     <td>
                         <div class="table-actions">
-                            <button class="btn btn-primary btn-sm" onclick="window.open('${cert.certificate_url}', '_blank')">
+                            <button class="btn btn-primary btn-sm" onclick="window.open('${cert.certificate_url}', '_blank')" title="Lihat">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteCertificate(${cert.id})">
+                            <button class="btn btn-secondary btn-sm" onclick="downloadCertificateFile(${cert.id}, '${cert.certificate_file}')" title="Download">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCertificate(${cert.id})" title="Hapus">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -1340,19 +1411,68 @@ async function deleteCertificate(certId) {
         const data = await response.json();
         
         if (data.success) {
-            showBanner(
+            showNotificationModal(
                 'Sertifikat telah berhasil dihapus dari sistem.',
                 'success',
                 {
-                    title: '🗑️ Sertifikat Dihapus',
-                    duration: 3000
+                    title: '🗑️ Sertifikat Berhasil Dihapus'
                 }
             );
             loadCertificatesTable();
         } else {
-            showBanner(data.message, 'error', { title: '❌ Gagal!', duration: 4000 });
+            showNotificationModal(data.message || 'Gagal menghapus sertifikat.', 'error', { title: '❌ Penghapusan Gagal' });
         }
     } catch (error) {
-        showBanner('Gagal menghapus sertifikat', 'error', { title: '❌ Error!', duration: 4000 });
+        showNotificationModal('Terjadi kesalahan saat menghapus sertifikat. Silakan coba lagi.', 'error', { title: '❌ Kesalahan Sistem' });
+    }
+}
+
+// Download certificate file
+async function downloadCertificateFile(certId, filename) {
+    try {
+        // Fetch the download URL
+        const response = await fetch(`api/certificate.php?action=download&id=${certId}`);
+        
+        if (!response.ok) {
+            throw new Error('Gagal mengunduh file');
+        }
+        
+        // Get the blob from response
+        const blob = await response.blob();
+        
+        // Create a temporary URL for the blob
+        const url = window.URL.createObjectURL(blob);
+        
+        // Create a temporary anchor element and trigger download
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename; // Set the filename
+        
+        // Append to body, click, and remove
+        document.body.appendChild(a);
+        a.click();
+        
+        // Clean up
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        // Show success message
+        showNotificationModal(
+            'Sertifikat berhasil diunduh ke device Anda!',
+            'success',
+            {
+                title: '✅ Download Berhasil'
+            }
+        );
+    } catch (error) {
+        console.error('Download error:', error);
+        showNotificationModal(
+            'Gagal mengunduh sertifikat. Silakan coba lagi.',
+            'error',
+            {
+                title: '❌ Download Gagal'
+            }
+        );
     }
 }

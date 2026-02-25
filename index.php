@@ -12,19 +12,18 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#1E3A5F">
-    <meta name="description" content="Sistem Absensi Magang Dinas Perindustrian dan Perdagangan Provinsi Jawa Tengah">
+    <meta name="theme-color" content="#1E3A8A">
+    <meta name="description" content="Sistem Presensi Magang Dinas Perindustrian dan Perdagangan Provinsi Jawa Tengah">
     <meta name="author" content="Disperindag Jawa Tengah">
-    <title>Sistem Absensi Magang - Disperindag Jawa Tengah</title>
-    <link rel="stylesheet" href="assets/style.css">
+    <title>Sistem Presensi Magang - Disperindag Jawa Tengah</title>
+    <link rel="stylesheet" href="assets/style.css?v=20260223134000">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="landing-page">
     <div class="auth-container">
         <div class="auth-header">
             <img src="assets/logo absen.png" alt="Logo Disperindag" class="auth-logo">
-            <i class="fas fa-clipboard-check"></i>
-            <h1>Sistem Absensi Magang</h1>
+            <h1>Sistem Presensi Magang</h1>
             <p class="institution-name">Dinas Perindustrian dan Perdagangan</p>
             <p class="institution-region">Provinsi Jawa Tengah</p>
         </div>
@@ -36,7 +35,7 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
 
         <div class="auth-body">
             <div class="tab-content active" id="login">
-                <form id="loginForm" action="api/auth.php" method="post">
+                <form id="loginForm" method="post">
                     <input type="hidden" name="action" value="login">
                     <div class="form-group">
                         <label for="loginUsername"><i class="fas fa-user"></i> Username</label>
@@ -58,7 +57,7 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
             </div>
 
             <div class="tab-content" id="register">
-                <form id="registerForm" action="api/auth.php" method="post">
+                <form id="registerForm" method="post">
                     <input type="hidden" name="action" value="register">
                     <div class="form-row">
                         <div class="form-group">
@@ -104,6 +103,6 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
         </div>
     </div>
 
-    <script src="assets/script.js"></script>
+    <script src="assets/script.js?v=20260223132500"></script>
 </body>
 </html>

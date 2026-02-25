@@ -20,8 +20,7 @@ if (!isLoggedIn()) {
 }
 
 // Check if user is admin
-$userData = $_SESSION['user_data'] ?? null;
-if (!$userData || $userData['role'] !== 'admin') {
+if (!isAdmin()) {
     echo json_encode(['success' => false, 'message' => 'Access denied. Admin only.']);
     exit;
 }
@@ -59,7 +58,7 @@ function changeUsername() {
     }
     
     // Get current user data
-    $users = $supabase->select('users', 'id,username,password_hash', [
+    $users = $supabase->select('users', 'id,username,password', [
         'id' => $userId
     ]);
     
@@ -71,7 +70,7 @@ function changeUsername() {
     $user = $users[0];
     
     // Verify current password
-    if (!password_verify($currentPassword, $user['password_hash'])) {
+    if (!password_verify($currentPassword, $user['password'])) {
         echo json_encode(['success' => false, 'message' => 'Password saat ini salah']);
         return;
     }
@@ -100,7 +99,7 @@ function changeUsername() {
     }
     
     // Update session
-    $_SESSION['user_data']['username'] = $newUsername;
+    $_SESSION['username'] = $newUsername;
     
     echo json_encode([
         'success' => true,
@@ -136,7 +135,7 @@ function changePassword() {
     }
     
     // Get current user data
-    $users = $supabase->select('users', 'id,password_hash', [
+    $users = $supabase->select('users', 'id,password', [
         'id' => $userId
     ]);
     
@@ -148,7 +147,7 @@ function changePassword() {
     $user = $users[0];
     
     // Verify current password
-    if (!password_verify($currentPassword, $user['password_hash'])) {
+    if (!password_verify($currentPassword, $user['password'])) {
         echo json_encode(['success' => false, 'message' => 'Password saat ini salah']);
         return;
     }
@@ -158,7 +157,7 @@ function changePassword() {
     
     // Update password
     $result = $supabase->update('users', [
-        'password_hash' => $hashedPassword,
+        'password' => $hashedPassword,
         'updated_at' => date('Y-m-d H:i:s')
     ], [
         'id' => $userId

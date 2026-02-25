@@ -6,8 +6,17 @@ ini_set('display_errors', 1);
 define('ABSEN_ACCESS', true);
 require_once 'config.php';
 
+// Debug: Log session data
+$debug_msg = date('Y-m-d H:i:s') . " DASHBOARD ACCESS: ";
+$debug_msg .= "session_id=" . session_id() . " ";
+$debug_msg .= "user_id=" . ($_SESSION['user_id'] ?? 'NOT SET') . " ";
+$debug_msg .= "isLoggedIn=" . (isLoggedIn() ? 'YES' : 'NO') . "\n";
+@file_put_contents(__DIR__ . '/logs/auth_debug.log', $debug_msg, FILE_APPEND);
+
 // Check if logged in
 if (!isLoggedIn()) {
+    // Debug: Log redirect
+    @file_put_contents(__DIR__ . '/logs/auth_debug.log', date('Y-m-d H:i:s') . " REDIRECT TO LOGIN (not logged in)\n", FILE_APPEND);
     redirect('index.php');
 }
 
@@ -29,43 +38,33 @@ $user = $users[0];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#1E3A5F">
-    <meta name="description" content="Dashboard Sistem Absensi Magang Disperindag Jawa Tengah">
+    <meta name="description" content="Dashboard Sistem Presensi Magang Disperindag Jawa Tengah">
     <meta name="author" content="Disperindag Jawa Tengah">
-    <title>Dashboard - Sistem Absensi Magang Disperindag Jateng</title>
-    <link rel="stylesheet" href="assets/style.css">
+    <title>Dashboard - Sistem Presensi Magang Disperindag Jateng</title>
+    <link rel="stylesheet" href="assets/style.css?v=20260223153000">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="dashboard-page">
+    <?php 
+    // Avatar URL for topbar
+    $avatarUrl = !empty($user['profile_photo']) 
+        ? UPLOAD_URL . BUCKET_PROFILE . '/' . $user['profile_photo']
+        : 'assets/default-avatar.svg';
+    ?>
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="brand">
                 <i class="fas fa-building"></i>
                 <div class="brand-text">
-                    <h2>Absensi Magang</h2>
+                    <h2>Presensi Magang</h2>
                     <span class="brand-subtitle">Disperindag Jateng</span>
                 </div>
             </div>
-            <button class="sidebar-toggle" onclick="toggleSidebar()">
-                <i class="fas fa-times"></i>
-            </button>
         </div>
 
-        <div class="user-info">
-            <div class="user-avatar">
-                <?php 
-                $avatarUrl = !empty($user['profile_photo']) 
-                    ? UPLOAD_URL . BUCKET_PROFILE . '/' . $user['profile_photo']
-                    : 'assets/default-avatar.svg';
-                ?>
-                <img src="<?php echo $avatarUrl; ?>" alt="Profile" id="sidebarAvatar" onerror="this.src='assets/default-avatar.svg'">
-            </div>
-            <div class="user-details">
-                <h3><?php echo htmlspecialchars($user['full_name']); ?></h3>
-                <span class="badge badge-<?php echo $user['role']; ?>">
-                    <?php echo $user['role'] === 'admin' ? 'Admin' : 'User'; ?>
-                </span>
-            </div>
+        <div class="sidebar-menu-header">
+            <span>MENU PENGGUNA</span>
         </div>
 
         <nav class="sidebar-nav">
@@ -73,11 +72,11 @@ $user = $users[0];
             <!-- User Menu -->
             <a href="#" class="nav-item active" data-page="absensi">
                 <i class="fas fa-calendar-check"></i>
-                <span>Absensi</span>
+                <span>Presensi</span>
             </a>
             <a href="#" class="nav-item" data-page="rekap">
                 <i class="fas fa-chart-bar"></i>
-                <span>Rekap Absensi</span>
+                <span>Rekap Presensi</span>
             </a>
             <a href="#" class="nav-item" data-page="sertifikat-user">
                 <i class="fas fa-certificate"></i>
@@ -103,7 +102,7 @@ $user = $users[0];
             </a>
             <a href="#" class="nav-item" data-page="kelola-absensi">
                 <i class="fas fa-clipboard-list"></i>
-                <span>Data Absensi</span>
+                <span>Data Presensi</span>
             </a>
             <a href="#" class="nav-item" data-page="kelola-sertifikat">
                 <i class="fas fa-certificate"></i>
@@ -143,7 +142,7 @@ $user = $users[0];
                     <i class="fas fa-calendar-alt"></i>
                     <span id="currentDate"></span>
                 </div>
-                <div class="topbar-user">
+                <div class="topbar-user" onclick="loadPage('profile')" style="cursor: pointer;" title="Klik untuk ke Profil">
                     <div class="topbar-user-avatar">
                         <img src="<?php echo $avatarUrl; ?>" alt="Profile" onerror="this.src='assets/default-avatar.svg'">
                     </div>
@@ -170,8 +169,9 @@ $user = $users[0];
         const SUPABASE_URL = '<?php echo SUPABASE_URL; ?>';
         const BUCKET_PROFILE = '<?php echo BUCKET_PROFILE; ?>';
         const BUCKET_CERTIFICATE = '<?php echo BUCKET_CERTIFICATE; ?>';
+        const BUCKET_ATTENDANCE = '<?php echo BUCKET_ATTENDANCE; ?>';
     </script>
-    <script src="assets/script.js"></script>
-    <script src="assets/dashboard.js"></script>
+    <script src="assets/script.js?v=20260223143500"></script>
+    <script src="assets/dashboard.js?v=20260223153100"></script>
 </body>
 </html>
